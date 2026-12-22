@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>CrossClip — ഫോൺ ↔ ലാപ്ടോപ്പ് ക്ലിപ്പ്ബോർഡ്</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>CrossClip</h1>
+    <span id="deviceBadge" class="badge"></span>
+  </header>
+
+  <section id="setup" class="card hidden">
+    <h2>ആദ്യ സെറ്റപ്പ്</h2>
+    <p class="hint">GitHub ടോക്കൺ നൽകുക. വേണ്ടത് <code>gist</code> സ്കോപ്പ് മാത്രം.</p>
+
+    <label>GitHub ടോക്കൺ
+      <input id="inToken" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_...">
+    </label>
+
+    <label>ഈ ഡിവൈസിന്റെ പേര്
+      <input id="inDevice" type="text" maxlength="24" placeholder="Phone / Laptop">
+    </label>
+
+    <label>സിങ്ക് കോഡ് <span class="opt">(രണ്ടാമത്തെ ഡിവൈസിൽ മാത്രം)</span>
+      <input id="inGist" type="text" autocomplete="off" spellcheck="false" placeholder="ആദ്യ ഡിവൈസിൽ ഒഴിച്ചിടുക">
+    </label>
+
+    <button id="btnConnect" class="primary">കണക്ട് ചെയ്യുക</button>
+    <p class="hint">ടോക്കൺ ഈ ബ്രൗസറിൽ മാത്രം സേവ് ചെയ്യും. GitHub-ലേക്ക് മാത്രം അയക്കും.</p>
+  </section>
+
+  <section id="board" class="card hidden">
+    <div class="label">ലേറ്റസ്റ്റ് ക്ലിപ്പ്</div>
+    <pre id="clipText" class="clip empty">ഇതുവരെ ഒന്നുമില്ല</pre>
+    <div id="clipMeta" class="meta"></div>
+
+    <div class="actions">
+      <button id="btnCopy" class="primary" disabled>ഈ ക്ലിപ്പ് കോപ്പി ചെയ്യുക</button>
+      <button id="btnSend" class="secondary">എന്റെ ക്ലിപ്പ്ബോർഡ് അയക്കുക</button>
+    </div>
+
+    <div class="row">
+      <span id="syncState" class="sync">…</span>
+      <span class="spacer"></span>
+      <button id="btnRefresh" class="link">റിഫ്രെഷ്</button>
+      <button id="btnSettings" class="link">സെറ്റിംഗ്സ്</button>
+    </div>
+  </section>
+
+  <section id="settings" class="card hidden">
+    <h2>സെറ്റിംഗ്സ്</h2>
+    <div class="kv"><span>സിങ്ക് കോഡ്</span><code id="outGist"></code><button id="btnCopyCode" class="link">കോപ്പി</button></div>
+    <div class="kv"><span>ഡിവൈസ്</span><span id="outDevice"></span></div>
+    <div class="kv"><span>GitHub</span><a id="outGistLink" target="_blank" rel="noopener">gist തുറക്കുക</a></div>
+    <div class="actions">
+      <button id="btnCopyLink" class="secondary">സിങ്ക് ലിങ്ക് കോപ്പി</button>
+      <button id="btnForget" class="danger">ഡിസ്കണക്ട്</button>
+    </div>
+    <p class="hint">രണ്ടാമത്തെ ഡിവൈസിൽ ഈ ലിങ്ക് തുറന്നാൽ സിങ്ക് കോഡ് തനിയേ വരും. ടോക്കൺ നൽകി കണക്ട് ചെയ്യുക.</p>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
