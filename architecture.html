@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrossClip — Architecture and How It Works</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  @page { size: A4; margin: 15mm 15mm 16mm; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #1b2430;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cover {
+    background: #0d1117;
+    color: #e6edf3;
+    border-radius: 12px;
+    padding: 26px 28px 22px;
+    margin-bottom: 18px;
+  }
+  .cover .eyebrow {
+    font-size: 9pt;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #7ee787;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  .cover h1 {
+    font-size: 25pt;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: #ffffff;
+  }
+  .cover p {
+    margin: 0;
+    color: #9fb0c3;
+    font-size: 10.5pt;
+    max-width: 150mm;
+  }
+
+  h2 {
+    font-size: 13.5pt;
+    color: #0d3b66;
+    margin: 20px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #d7e0ea;
+    break-after: avoid;
+  }
+  h2 .num {
+    color: #2ea043;
+    margin-right: 6px;
+  }
+
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 8px; padding-left: 20px; }
+  li { margin: 3px 0; }
+
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 9.5pt;
+    background: #eef2f6;
+    border-radius: 4px;
+    padding: 1px 4px;
+    color: #0d3b66;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 10pt;
+    break-inside: avoid;
+  }
+  th {
+    background: #0d3b66;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid #d7e0ea;
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td { background: #f4f7fa; }
+
+  pre {
+    background: #0d1117;
+    color: #e6edf3;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8.6pt;
+    line-height: 1.45;
+    overflow: hidden;
+    break-inside: avoid;
+    margin: 8px 0 12px;
+    white-space: pre;
+  }
+
+  pre.json { font-size: 9.5pt; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 5px 8px 5px 34px;
+    margin: 4px 0;
+    background: #f4f7fa;
+    border: 1px solid #d7e0ea;
+    border-radius: 7px;
+    break-inside: avoid;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 8px;
+    top: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #238636;
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-align: center;
+    line-height: 18px;
+  }
+
+  .note {
+    background: #fff8e1;
+    border: 1px solid #f0d98a;
+    border-left: 4px solid #d9a400;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 10px 0;
+    font-size: 10pt;
+    break-inside: avoid;
+  }
+
+  .page-break { break-before: page; }
+
+  .footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #d7e0ea;
+    color: #6b7a8c;
+    font-size: 8.5pt;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    break-inside: avoid;
+  }
+  .box {
+    border: 1px solid #d7e0ea;
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+  .box h3 {
+    margin: 0 0 4px;
+    font-size: 10.5pt;
+    color: #0d3b66;
+  }
+  .box p { margin: 0; font-size: 9.8pt; color: #33414f; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <p class="eyebrow">CrossClip · Technical Document</p>
+  <h1>Architecture and How It Works</h1>
+  <p>Clipboard sharing between a phone and a laptop, with GitHub as the shared storage. No app to install.</p>
+</div>
+
+<h2><span class="num">1</span>What it does</h2>
+<p>CrossClip shares the clipboard between a phone and a laptop through GitHub.</p>
+<ul>
+  <li>Copy text on the phone, then paste it on the laptop.</li>
+  <li>Copy text on the laptop, then paste it on the phone.</li>
+</ul>
+<p>There is no app to install. Both devices open one web page.</p>
+
+<h2><span class="num">2</span>Main parts</h2>
+<table>
+  <thead><tr><th style="width:22%">Part</th><th style="width:36%">What it is</th><th>Job</th></tr></thead>
+  <tbody>
+    <tr><td>Phone page</td><td><code>index.html</code> + <code>app.js</code> in the phone browser</td><td>Read and write the phone clipboard</td></tr>
+    <tr><td>Laptop page</td><td>The same files in the laptop browser</td><td>Read and write the laptop clipboard</td></tr>
+    <tr><td>GitHub API</td><td><code>api.github.com</code></td><td>Receive and return the shared file</td></tr>
+    <tr><td>Secret gist</td><td>One private GitHub gist with <code>crossclip.json</code></td><td>Hold the latest clip</td></tr>
+    <tr><td>Sync code</td><td>The gist ID</td><td>Let both devices find the same gist</td></tr>
+    <tr><td>GitHub Pages</td><td>Static web hosting</td><td>Serve the page over HTTPS</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">3</span>Data model</h2>
+<p>The gist has one file: <code>crossclip.json</code>.</p>
+<pre class="json">{
+  "text": "the copied text",
+  "time": "2026-12-22T12:00:00.000Z",
+  "device": "Phone"
+}</pre>
+<ul>
+  <li><code>text</code> is the shared clip.</li>
+  <li><code>time</code> is an ISO timestamp. It tells the page when a clip is new.</li>
+  <li><code>device</code> shows where the clip came from.</li>
+</ul>
+<p>The latest clip replaces the old one. There is no history.</p>
+
+<div class="page-break"></div>
+
+<h2><span class="num">4</span>Architecture diagram</h2>
+<pre>  PHONE                              LAPTOP
++--------------+                 +--------------+
+| Browser      |                 | Browser      |
+| CrossClip    |                 | CrossClip    |
+| page         |                 | page         |
++------+-------+                 +------+-------+
+       |                                |
+       |  HTTPS (token, JSON)           |  HTTPS (token, JSON)
+       v                                v
++-----------------------------------------------+
+|              GitHub REST API                  |
+|   POST /gists     PATCH /gists/{id}           |
+|   GET /gists/{id} GET /gists                  |
++-----------------------+-----------------------+
+                        |
+                        v
+             +---------------------+
+             | Secret gist         |
+             | crossclip.json      |
+             +---------------------+</pre>
+
+<div class="two-col">
+  <div class="box">
+    <h3>Both pages are the same</h3>
+    <p>One static site serves the phone and the laptop. The device name only labels where a clip came from. The logic is the same on both sides.</p>
+  </div>
+  <div class="box">
+    <h3>GitHub is the only middle point</h3>
+    <p>The devices never talk to each other directly. They do not need to be on the same Wi-Fi. Each page talks only to <code>api.github.com</code>.</p>
+  </div>
+</div>
+
+<h2><span class="num">5</span>First-time setup flow</h2>
+<ol class="steps">
+  <li>Make a GitHub token with only the <code>gist</code> scope.</li>
+  <li>Open the CrossClip page on device 1.</li>
+  <li>Enter the token and a device name. Leave the sync code empty.</li>
+  <li>The app checks your gists for one with a <code>crossclip.json</code> file. If none exists, it creates a secret gist.</li>
+  <li>Open Settings on device 1. Copy the sync link or the sync code (the gist ID).</li>
+  <li>Open the sync link on device 2. Enter the same token and its own device name.</li>
+  <li>Both devices now point to the same gist.</li>
+</ol>
+<div class="note">The token stays in the browser storage of each device. The app sends it only to <code>api.github.com</code>.</div>
+
+<div class="page-break"></div>
+
+<h2><span class="num">6</span>Send flow (Phone to Laptop)</h2>
+<ol class="steps">
+  <li>Copy text in any app on the phone.</li>
+  <li>Open the CrossClip page on the phone.</li>
+  <li>Tap "Send my clipboard".</li>
+  <li>The browser reads the phone clipboard. It needs this tap and a permission prompt.</li>
+  <li>The page sends <code>PATCH /gists/{id}</code> with the new <code>text</code>, <code>time</code>, and <code>device</code>.</li>
+  <li>GitHub stores the new <code>crossclip.json</code> in the secret gist.</li>
+  <li>The laptop page asks GitHub for the file every 4 seconds.</li>
+  <li>It sees a newer <code>time</code>. It shows the text and a "New clip" message.</li>
+  <li>Tap "Copy this clip". The browser writes the text to the laptop clipboard.</li>
+  <li>Paste it in any app on the laptop.</li>
+</ol>
+<p>The Laptop to Phone path is the same, with the devices swapped.</p>
+
+<h2><span class="num">7</span>Sync logic</h2>
+<ul>
+  <li><strong>Polling:</strong> the open page calls <code>GET /gists/{id}</code> every 4 seconds.</li>
+  <li>The timer pauses when the page is in the background. It runs again when the page is visible.</li>
+  <li>A clip is new when its <code>time</code> value is later than the last time the page saw.</li>
+  <li><strong>Last write wins.</strong> If both devices send at the same time, the later send stays.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2><span class="num">8</span>Security</h2>
+<ul>
+  <li>The token is stored only in the browser <code>localStorage</code> of each device.</li>
+  <li>The page sends the token only to <code>api.github.com</code>.</li>
+  <li>The token needs only the <code>gist</code> scope. It cannot change your repos.</li>
+  <li>The gist is secret, not public. But anyone with the token can read and write it. Do not share the token.</li>
+  <li>The page must run on HTTPS. GitHub Pages gives HTTPS. The clipboard API does not work on plain HTTP.</li>
+  <li>"Disconnect" in Settings deletes the token and sync code from that browser.</li>
+</ul>
+
+<h2><span class="num">9</span>Limits</h2>
+<ul>
+  <li>Text only. No images or files.</li>
+  <li>One tap is needed on each side. Browsers block silent clipboard access.</li>
+  <li>New clips show only while the page is open.</li>
+  <li>Clips are not encrypted. Anyone who gets the token can read them.</li>
+</ul>
+
+<h2><span class="num">10</span>Files</h2>
+<table>
+  <thead><tr><th style="width:26%">File</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>index.html</code></td><td>Page structure: setup form, clip view, settings</td></tr>
+    <tr><td><code>style.css</code></td><td>Layout and dark theme, sized for phones first</td></tr>
+    <tr><td><code>app.js</code></td><td>GitHub API calls, polling, clipboard read and write</td></tr>
+    <tr><td><code>README.md</code></td><td>Setup steps for both devices</td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  <span>CrossClip — Architecture and How It Works</span>
+  <span>Phone ↔ Laptop clipboard sync over GitHub</span>
+</div>
+
+</body>
+</html>
