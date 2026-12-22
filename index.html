@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1117">
-  <title>CrossClip — ഫോൺ ↔ ലാപ്ടോപ്പ് ക്ലിപ്പ്ബോർഡ്</title>
+  <title>CrossClip — Phone ↔ Laptop Clipboard</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,53 +15,53 @@
   </header>
 
   <section id="setup" class="card hidden">
-    <h2>ആദ്യ സെറ്റപ്പ്</h2>
-    <p class="hint">GitHub ടോക്കൺ നൽകുക. വേണ്ടത് <code>gist</code> സ്കോപ്പ് മാത്രം.</p>
+    <h2>First setup</h2>
+    <p class="hint">Enter a GitHub token. It needs only the <code>gist</code> scope.</p>
 
-    <label>GitHub ടോക്കൺ
+    <label>GitHub token
       <input id="inToken" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_...">
     </label>
 
-    <label>ഈ ഡിവൈസിന്റെ പേര്
+    <label>Name of this device
       <input id="inDevice" type="text" maxlength="24" placeholder="Phone / Laptop">
     </label>
 
-    <label>സിങ്ക് കോഡ് <span class="opt">(രണ്ടാമത്തെ ഡിവൈസിൽ മാത്രം)</span>
-      <input id="inGist" type="text" autocomplete="off" spellcheck="false" placeholder="ആദ്യ ഡിവൈസിൽ ഒഴിച്ചിടുക">
+    <label>Sync code <span class="opt">(second device only)</span>
+      <input id="inGist" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty on the first device">
     </label>
 
-    <button id="btnConnect" class="primary">കണക്ട് ചെയ്യുക</button>
-    <p class="hint">ടോക്കൺ ഈ ബ്രൗസറിൽ മാത്രം സേവ് ചെയ്യും. GitHub-ലേക്ക് മാത്രം അയക്കും.</p>
+    <button id="btnConnect" class="primary">Connect</button>
+    <p class="hint">The token is saved only in this browser. It is sent only to GitHub.</p>
   </section>
 
   <section id="board" class="card hidden">
-    <div class="label">ലേറ്റസ്റ്റ് ക്ലിപ്പ്</div>
-    <pre id="clipText" class="clip empty">ഇതുവരെ ഒന്നുമില്ല</pre>
+    <div class="label">Latest clip</div>
+    <pre id="clipText" class="clip empty">Nothing yet</pre>
     <div id="clipMeta" class="meta"></div>
 
     <div class="actions">
-      <button id="btnCopy" class="primary" disabled>ഈ ക്ലിപ്പ് കോപ്പി ചെയ്യുക</button>
-      <button id="btnSend" class="secondary">എന്റെ ക്ലിപ്പ്ബോർഡ് അയക്കുക</button>
+      <button id="btnCopy" class="primary" disabled>Copy this clip</button>
+      <button id="btnSend" class="secondary">Send my clipboard</button>
     </div>
 
     <div class="row">
       <span id="syncState" class="sync">…</span>
       <span class="spacer"></span>
-      <button id="btnRefresh" class="link">റിഫ്രെഷ്</button>
-      <button id="btnSettings" class="link">സെറ്റിംഗ്സ്</button>
+      <button id="btnRefresh" class="link">Refresh</button>
+      <button id="btnSettings" class="link">Settings</button>
     </div>
   </section>
 
   <section id="settings" class="card hidden">
-    <h2>സെറ്റിംഗ്സ്</h2>
-    <div class="kv"><span>സിങ്ക് കോഡ്</span><code id="outGist"></code><button id="btnCopyCode" class="link">കോപ്പി</button></div>
-    <div class="kv"><span>ഡിവൈസ്</span><span id="outDevice"></span></div>
-    <div class="kv"><span>GitHub</span><a id="outGistLink" target="_blank" rel="noopener">gist തുറക്കുക</a></div>
+    <h2>Settings</h2>
+    <div class="kv"><span>Sync code</span><code id="outGist"></code><button id="btnCopyCode" class="link">Copy</button></div>
+    <div class="kv"><span>Device</span><span id="outDevice"></span></div>
+    <div class="kv"><span>GitHub</span><a id="outGistLink" target="_blank" rel="noopener">Open gist</a></div>
     <div class="actions">
-      <button id="btnCopyLink" class="secondary">സിങ്ക് ലിങ്ക് കോപ്പി</button>
-      <button id="btnForget" class="danger">ഡിസ്കണക്ട്</button>
+      <button id="btnCopyLink" class="secondary">Copy sync link</button>
+      <button id="btnForget" class="danger">Disconnect</button>
     </div>
-    <p class="hint">രണ്ടാമത്തെ ഡിവൈസിൽ ഈ ലിങ്ക് തുറന്നാൽ സിങ്ക് കോഡ് തനിയേ വരും. ടോക്കൺ നൽകി കണക്ട് ചെയ്യുക.</p>
+    <p class="hint">Open this link on the second device. The sync code fills in by itself. Enter the token and connect.</p>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

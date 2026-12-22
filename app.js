@@ -122,21 +122,21 @@
     const t = Date.parse(iso);
     if (!t) return '';
     const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
-    if (s < 45) return 'ഇപ്പോൾ';
+    if (s < 45) return 'just now';
     const m = Math.floor(s / 60);
-    if (m < 60) return m + ' മിനിറ്റ് മുൻപ്';
+    if (m < 60) return m + ' min ago';
     const h = Math.floor(m / 60);
-    if (h < 24) return h + ' മണിക്കൂർ മുൻപ്';
-    return Math.floor(h / 24) + ' ദിവസം മുൻപ്';
+    if (h < 24) return h + ' h ago';
+    return Math.floor(h / 24) + ' d ago';
   }
 
   function renderClip() {
     const has = !!(lastClip && lastClip.text);
-    els.clipText.textContent = has ? lastClip.text : 'ഇതുവരെ ഒന്നുമില്ല';
+    els.clipText.textContent = has ? lastClip.text : 'Nothing yet';
     els.clipText.classList.toggle('empty', !has);
     els.btnCopy.disabled = !has;
     els.clipMeta.textContent = has
-      ? (lastClip.device || 'അജ്ഞാതം') + ' · ' + timeAgo(lastClip.time)
+      ? (lastClip.device || 'Unknown') + ' · ' + timeAgo(lastClip.time)
       : '';
   }
 
@@ -151,11 +151,11 @@
     if (clip) {
       lastClip = clip;
       if (prevTime !== null && clip.text && clip.time && clip.time > prevTime) {
-        toast('പുതിയ ക്ലിപ്പ് വന്നു');
+        toast('New clip arrived');
       }
     }
     renderClip();
-    setSync('സിങ്ക് ആയി ✓');
+    setSync('Synced ✓');
   }
 
   async function send() {
@@ -164,11 +164,11 @@
     try {
       text = await navigator.clipboard.readText();
     } catch {
-      toast('ബ്രൗസർ ക്ലിപ്പ്ബോർഡ് വായിക്കാൻ അനുവാദം ചോദിക്കും. വീണ്ടും ടാപ്പ് ചെയ്യുക.');
+      toast('The browser will ask for clipboard access. Tap again.');
       return;
     }
     if (!text) {
-      toast('ക്ലിപ്പ്ബോർഡ് ശൂന്യമാണ്');
+      toast('The clipboard is empty');
       return;
     }
     busy = true;
@@ -178,11 +178,11 @@
       await writeGist(clip);
       lastClip = clip;
       renderClip();
-      setSync('സിങ്ക് ആയി ✓');
-      toast('അയച്ചു ✓');
+      setSync('Synced ✓');
+      toast('Sent ✓');
     } catch (e) {
-      setSync('എറർ: ' + e.message, true);
-      toast('അയക്കാൻ പറ്റിയില്ല: ' + e.message);
+      setSync('Error: ' + e.message, true);
+      toast('Send failed: ' + e.message);
     } finally {
       busy = false;
       els.btnSend.disabled = false;
@@ -193,9 +193,9 @@
     if (!lastClip || !lastClip.text) return;
     try {
       await navigator.clipboard.writeText(lastClip.text);
-      toast('കോപ്പിയായി ✓ ഇനി പേസ്റ്റ് ചെയ്യാം');
+      toast('Copied ✓ Now paste it');
     } catch {
-      toast('കോപ്പി ചെയ്യാൻ പറ്റിയില്ല. ബ്രൗസർ അനുവാദം വേണം.');
+      toast('Copy failed. The browser needs permission.');
     }
   }
 
@@ -226,12 +226,12 @@
     const m = gistId.match(/gist\.github\.com\/[^/]+\/([a-f0-9]+)/i);
     if (m) gistId = m[1];
     if (!token) {
-      toast('GitHub ടോക്കൺ നൽകുക');
+      toast('Enter a GitHub token');
       return;
     }
 
     els.btnConnect.disabled = true;
-    setSync('കണക്ട് ചെയ്യുന്നു…');
+    setSync('Connecting…');
     try {
       cfg = { token, device, gistId: gistId || null };
       if (!cfg.gistId) cfg.gistId = await findOrCreateGist();
@@ -240,16 +240,16 @@
       store();
       start();
       showBoard();
-      setSync('സിങ്ക് ആയി ✓');
-      toast('കണക്ട് ആയി ✓');
+      setSync('Synced ✓');
+      toast('Connected ✓');
     } catch (e) {
       const msg = String(e.message || e);
       let hint = msg;
-      if (/401|Bad credentials/i.test(msg)) hint = 'ടോക്കൺ തെറ്റാണ്';
-      else if (/403/i.test(msg)) hint = 'ടോക്കണിന് gist അനുവാദം ഇല്ല';
-      else if (/404/i.test(msg)) hint = 'സിങ്ക് കോഡ് തെറ്റാണ്';
-      else if (/Failed to fetch|NetworkError/i.test(msg)) hint = 'ഇന്റർനെറ്റ് കണക്ഷൻ നോക്കുക';
-      toast('കണക്ട് ആയില്ല: ' + hint);
+      if (/401|Bad credentials/i.test(msg)) hint = 'Wrong token';
+      else if (/403/i.test(msg)) hint = 'The token has no gist scope';
+      else if (/404/i.test(msg)) hint = 'Wrong sync code';
+      else if (/Failed to fetch|NetworkError/i.test(msg)) hint = 'Check the internet connection';
+      toast('Connection failed: ' + hint);
       cfg = load();
     } finally {
       els.btnConnect.disabled = false;
@@ -260,7 +260,7 @@
     stop();
     timer = setInterval(() => {
       if (document.visibilityState === 'visible' && cfg && cfg.gistId && !busy) {
-        pull().catch((e) => setSync('ഓഫ്ലൈൻ — ' + e.message, true));
+        pull().catch((e) => setSync('Offline — ' + e.message, true));
       }
     }, POLL_MS);
   }
@@ -278,7 +278,7 @@
     els.inToken.value = '';
     els.inGist.value = '';
     showSetup();
-    toast('ഡിസ്കണക്ട് ആയി');
+    toast('Disconnected');
   }
 
   els.btnConnect.addEventListener('click', connect);
@@ -286,8 +286,8 @@
   els.btnCopy.addEventListener('click', copyLatest);
   els.btnRefresh.addEventListener('click', () => {
     if (!cfg) return;
-    setSync('റിഫ്രെഷ് ചെയ്യുന്നു…');
-    pull().catch((e) => setSync('എറർ: ' + e.message, true));
+    setSync('Refreshing…');
+    pull().catch((e) => setSync('Error: ' + e.message, true));
   });
   els.btnSettings.addEventListener('click', () => {
     els.settings.classList.toggle('hidden');
@@ -295,17 +295,17 @@
   els.btnCopyCode.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(cfg.gistId);
-      toast('സിങ്ക് കോഡ് കോപ്പിയായി');
+      toast('Sync code copied');
     } catch {
-      toast('കോപ്പി ചെയ്യാൻ പറ്റിയില്ല');
+      toast('Copy failed');
     }
   });
   els.btnCopyLink.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(syncLink());
-      toast('സിങ്ക് ലിങ്ക് കോപ്പിയായി');
+      toast('Sync link copied');
     } catch {
-      toast('കോപ്പി ചെയ്യാൻ പറ്റിയില്ല');
+      toast('Copy failed');
     }
   });
   els.btnForget.addEventListener('click', forget);
@@ -319,7 +319,7 @@
   if (cfg && cfg.token && cfg.gistId) {
     showBoard();
     start();
-    pull().catch((e) => setSync('ഓഫ്ലൈൻ — ' + e.message, true));
+    pull().catch((e) => setSync('Offline — ' + e.message, true));
   } else {
     showSetup();
   }

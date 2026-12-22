@@ -1,70 +1,70 @@
 # CrossClip
 
-ഫോണും ലാപ്ടോപ്പും തമ്മിൽ ക്ലിപ്പ്ബോർഡ് പങ്കിടുന്ന ചെറിയ ആപ്പ്.
+A small app that shares the clipboard between your phone and your laptop.
 
-- ഫോണിൽ ഒന്ന് കോപ്പി ചെയ്താൽ ലാപ്ടോപ്പിൽ പേസ്റ്റ് ചെയ്യാം.
-- ലാപ്ടോപ്പിൽ ഒന്ന് കോപ്പി ചെയ്താൽ ഫോണിൽ പേസ്റ്റ് ചെയ്യാം.
+- Copy text on the phone, then paste it on the laptop.
+- Copy text on the laptop, then paste it on the phone.
 
-ഇൻസ്റ്റാൾ ചെയ്യേണ്ട ആപ്പ് ഇല്ല. രണ്ട് ഡിവൈസിലും ബ്രൗസറിൽ ഈ പേജ് തുറന്നാൽ മതി. ഡാറ്റ GitHub-ലെ ഒരു secret gist-ൽ സൂക്ഷിക്കുന്നു.
+There is no app to install. Open the same page in the browser on both devices. The data is kept in one secret gist on GitHub.
 
-## എങ്ങനെ വർക്ക് ചെയ്യുന്നു
+## How it works
 
-1. നിങ്ങളുടെ GitHub ടോക്കൺ ഉപയോഗിച്ച് ആപ്പ് ഒരു secret gist ഉണ്ടാക്കുന്നു. അതിൽ `crossclip.json` എന്ന ഫയൽ ഉണ്ട്.
-2. "എന്റെ ക്ലിപ്പ്ബോർഡ് അയക്കുക" എന്ന ബട്ടൺ അമർത്തിയാൽ ഈ ഡിവൈസിന്റെ ക്ലിപ്പ്ബോർഡിലുള്ള ടെക്സ്റ്റ് gist-ൽ എഴുതും.
-3. മറ്റൊരു ഡിവൈസിൽ "കോപ്പി" ബട്ടൺ അമർത്തിയാൽ ആ ടെക്സ്റ്റ് ആ ഡിവൈസിന്റെ ക്ലിപ്പ്ബോർഡിലേക്ക് വരും.
-4. ആപ്പ് 4 സെക്കൻഡിൽ ഒരിക്കൽ gist പരിശോധിക്കും. പുതിയ ക്ലിപ്പ് വന്നാൽ സ്വയം കാണിക്കും.
+1. The app uses your GitHub token to make a secret gist. The gist holds one file: `crossclip.json`.
+2. Click "Send my clipboard". The app writes the text from this device clipboard to the gist.
+3. On the other device, click "Copy this clip". The app writes that text to the other device clipboard.
+4. The app checks the gist every 4 seconds. When a new clip arrives, it shows on the page by itself.
 
-## സെറ്റപ്പ്
+## Setup
 
-### 1. GitHub ടോക്കൺ ഉണ്ടാക്കുക
+### 1. Make a GitHub token
 
 GitHub → Settings → Developer settings → Personal access tokens (classic) → Generate new token (classic)
 
-- Scope: **`gist`** മാത്രം ടിക്ക് ചെയ്യുക.
-- മറ്റ് scope വേണ്ട.
-- ടോക്കൺ സുരക്ഷിതമായി സൂക്ഷിക്കുക. അത് നിങ്ങളുടെ gist-കളിൽ മാത്രം പ്രവർത്തിക്കും.
+- Tick only the **`gist`** scope.
+- No other scope is needed.
+- Keep the token safe. It works only on your gists.
 
-### 2. ആപ്പ് ഓൺലൈനിൽ കൊണ്ടുവരിക
+### 2. Put the app online
 
-ഈ repo GitHub-ൽ push ചെയ്ത ശേഷം Settings → Pages → Branch: `main`, folder `/ (root)` → Save.
+After this repo is pushed to GitHub: Settings → Pages → Branch: `main`, folder `/ (root)` → Save.
 
-കുറച്ച് സമയം കഴിഞ്ഞാൽ `https://<username>.github.io/<repo>/` എന്ന ലിങ്കിൽ ആപ്പ് വരും.
+After a short time, the app is at `https://<username>.github.io/<repo>/`.
 
-> പേജ് HTTPS-ൽ തുറക്കണം. ക്ലിപ്പ്ബോർഡ് API-ക്ക് HTTPS വേണം.
+> The page must open on HTTPS. The clipboard API needs HTTPS.
 
-### 3. ആദ്യ ഡിവൈസ് (ഉദാ: ലാപ്ടോപ്പ്)
+### 3. First device (for example: laptop)
 
-1. ലിങ്ക് തുറക്കുക.
-2. ടോക്കൺ നൽകുക. ഡിവൈസിന്റെ പേര് നൽകുക (ഉദാ: `Laptop`).
-3. സിങ്ക് കോഡ് ഒഴിച്ചിടുക.
-4. "കണക്ട് ചെയ്യുക" അമർത്തുക.
+1. Open the link.
+2. Enter the token. Enter a device name (for example: `Laptop`).
+3. Leave the sync code empty.
+4. Click "Connect".
 
-ആപ്പ് gist ഉണ്ടാക്കും. സെറ്റിംഗ്സിൽ **സിങ്ക് കോഡും സിങ്ക് ലിങ്കും** കാണാം.
+The app makes a gist. In Settings you can see the **sync code** and the **sync link**.
 
-### 4. രണ്ടാമത്തെ ഡിവൈസ് (ഉദാ: ഫോൺ)
+### 4. Second device (for example: phone)
 
-1. ആദ്യ ഡിവൈസിലെ സെറ്റിംഗ്സിൽ നിന്ന് സിങ്ക് ലിങ്ക് കോപ്പി ചെയ്ത് ഫോണിൽ തുറക്കുക. (അല്ലെങ്കിൽ സിങ്ക് കോഡ് പകർത്തി നൽകുക.)
-2. അതേ ടോക്കൺ നൽകുക. ഡിവൈസിന്റെ പേര് നൽകുക (ഉദാ: `Phone`).
-3. "കണക്ട് ചെയ്യുക" അമർത്തുക.
+1. Copy the sync link from Settings on the first device and open it on the phone. (Or copy the sync code and type it in.)
+2. Enter the same token. Enter a device name (for example: `Phone`).
+3. Click "Connect".
 
-ഇനി രണ്ടും ഒരേ gist ഉപയോഗിക്കും.
+Now both devices use the same gist.
 
-## ഉപയോഗം
+## Use
 
-- **ഫോൺ → ലാപ്ടോപ്പ്:** ഫോണിൽ ടെക്സ്റ്റ് കോപ്പി ചെയ്യുക → ഫോണിലെ CrossClip പേജിൽ "എന്റെ ക്ലിപ്പ്ബോർഡ് അയക്കുക" അമർത്തുക → ലാപ്ടോപ്പിലെ പേജിൽ ക്ലിപ്പ് തനിയേ വരും → "ഈ ക്ലിപ്പ് കോപ്പി ചെയ്യുക" അമർത്തി പേസ്റ്റ് ചെയ്യുക.
-- **ലാപ്ടോപ്പ് → ഫോൺ:** അതേ രീതിയിൽ മറിച്ച്.
+- **Phone → Laptop:** Copy text on the phone → click "Send my clipboard" on the phone page → the clip shows on the laptop page by itself → click "Copy this clip" and paste it.
+- **Laptop → Phone:** Do the same thing in the other direction.
 
-## കുറിപ്പുകൾ
+## Notes
 
-- ടെക്സ്റ്റ് മാത്രം. ചിത്രങ്ങളും ഫയലുകളും പിന്തുണയ്ക്കുന്നില്ല.
-- ബ്രൗസർ സുരക്ഷ കാരണം ബട്ടൺ അമർത്തിയാൽ മാത്രമേ ക്ലിപ്പ്ബോർഡ് വായിക്കൂ/എഴുതൂ. അതുകൊണ്ട് ഓരോ തവണയും ഒരു ടാപ്പ് വേണം.
-- ആപ്പ് തുറന്നിരിക്കുമ്പോൾ മാത്രം പുതിയ ക്ലിപ്പ് സ്വയം വരും.
-- ഫോണിൽ ബ്രൗസർ മെനുവിൽ "Add to Home screen" ചെയ്താൽ ഇത് ഒരു ആപ്പ് പോലെ തുറക്കാം.
-- ടോക്കൺ ബ്രൗസറിന്റെ localStorage-ൽ മാത്രം സൂക്ഷിക്കുന്നു. "ഡിസ്കണക്ട്" അമർത്തിയാൽ മായും.
-- അതേ ടോക്കൺ ഉള്ള ആർക്കും ഈ gist വായിക്കാം/എഴുതാം. ടോക്കൺ മറ്റുള്ളവരുമായി പങ്കിടരുത്.
+- Text only. Images and files are not supported.
+- For browser safety, the app reads and writes the clipboard only after a button click. So you need one tap each time.
+- A new clip shows by itself only while the page is open.
+- On the phone, use "Add to Home screen" in the browser menu to open it like an app.
+- The token is stored only in the browser localStorage. "Disconnect" deletes it.
+- Anyone with the same token can read and write this gist. Do not share your token.
 
-## ഫയലുകൾ
+## Files
 
-- `index.html` — പേജ്
-- `style.css` — ഡിസൈൻ
-- `app.js` — GitHub API ലോജിക്
+- `index.html` — the page
+- `style.css` — the design
+- `app.js` — the GitHub API logic
